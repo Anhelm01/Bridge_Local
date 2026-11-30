@@ -40,7 +40,7 @@ body {
   width: 100%;
   height: 100vh;
   height: 100svh;
-  min-height: 540px;
+  min-height: 360px;
   overflow: hidden;
   background: #000;
 }
@@ -51,12 +51,18 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-  cursor: grab;
-  touch-action: none;
+  cursor: default;
+  touch-action: pan-y;
 }
 
-#scene.dragging {
-  cursor: grabbing;
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+  #scene {
+    cursor: grab;
+    touch-action: none;
+  }
+  #scene.dragging {
+    cursor: grabbing;
+  }
 }
 
 .ui {
@@ -425,7 +431,16 @@ body {
   color: rgba(255, 255, 255, 0.58);
 }
 
+.hint-desktop {
+  display: none;
+}
+
+.hint-mobile {
+  display: inline;
+}
+
 .topo-reset-btn {
+  display: none;
   padding: 5px 12px;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -497,15 +512,31 @@ body {
   border-radius: 12px;
   background: #0c1018;
   border: 1.8px solid rgba(255, 255, 255, 0.22);
-  cursor: grab;
+  cursor: default;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
   will-change: transform;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
-.topo-node:hover {
-  border-color: rgba(255, 255, 255, 0.6);
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .hint-desktop {
+    display: inline;
+  }
+  .hint-mobile {
+    display: none;
+  }
+  .topo-reset-btn {
+    display: inline-flex;
+  }
+  .topo-node {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .topo-node:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+  }
 }
 
 .topo-node.active {
@@ -566,6 +597,8 @@ body {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--accent);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================================
@@ -701,6 +734,7 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================================
@@ -779,12 +813,13 @@ body {
 .terminal-screen {
   padding: clamp(14px, 2.5vw, 24px);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: clamp(10.5px, 1.3vw, 13.5px);
+  font-size: clamp(10px, 1.3vw, 13.5px);
   line-height: 1.65;
   color: #00f5d4;
   white-space: pre;
   min-height: 200px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .terminal-screen.is-json {
@@ -905,6 +940,7 @@ body {
   color: #d1d5db;
   overflow-x: auto;
   white-space: pre;
+  -webkit-overflow-scrolling: touch;
 }
 
 .footer {
@@ -944,6 +980,10 @@ body {
     gap: 16px;
     bottom: 24px;
   }
+  .tagline {
+    flex-shrink: 1;
+    max-width: 100%;
+  }
   .cta-row {
     width: 100%;
     max-width: none;
@@ -954,7 +994,7 @@ body {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .nav {
     flex-wrap: wrap;
     gap: 10px;
@@ -974,23 +1014,121 @@ body {
   }
   .route-list {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .route-btn {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+  .route-btn-title {
+    font-size: 13.5px;
+  }
+  .route-btn-proto {
+    font-size: 11px;
   }
   .topology-canvas {
     height: 480px;
   }
   .topo-node {
     padding: 8px 11px;
-    min-width: 118px;
-    max-width: 56%;
+    min-width: 112px;
+    max-width: 58%;
   }
   .topo-node-title {
     font-size: 11.5px;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .topo-node-sub {
     font-size: 10px;
     white-space: normal;
   }
+  .topology-info {
+    gap: 10px;
+  }
+  .topology-desc {
+    font-size: 13px;
+  }
   .project-metrics {
     grid-template-columns: 1fr;
+  }
+  .terminal-topbar {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .terminal-omnibar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .terminal-input {
+    font-size: 16px;
+  }
+  .terminal-run-btn {
+    padding: 6px 10px;
+  }
+  .qs-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .qs-tab-btn {
+    padding: 10px 10px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .qs-desc {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .footer {
+    padding: 28px var(--pad-x);
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav {
+    top: 14px;
+    gap: 8px;
+  }
+  .nav-links {
+    gap: 6px 11px;
+  }
+  .nav-links a {
+    font-size: 12px;
+  }
+  .qs-tabs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 540px) {
+  .nav {
+    top: 12px;
+  }
+  .logo-mark {
+    width: 15px;
+    height: 30px;
+  }
+  .hero-bottom {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    bottom: 14px;
+    gap: 20px;
+  }
+  .tagline {
+    font-size: clamp(16px, 2.2vw, 24px);
+    flex-shrink: 0;
+  }
+  .cta-row {
+    width: auto;
+    max-width: 44%;
+    padding-bottom: 2px;
+  }
+  .cta {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 12.5px;
   }
 }

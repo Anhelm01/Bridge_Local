@@ -102,11 +102,11 @@ function initTopology() {
   };
 
   const COMPACT_NORM = {
-    ai: { nx: 0.04, ny: 0.02 },
-    linux: { nx: 0.96, ny: 0.24 },
-    rpi: { nx: 0.04, ny: 0.49 },
-    windows: { nx: 0.96, ny: 0.74 },
-    phone: { nx: 0.04, ny: 0.98 }
+    ai: { nx: 0.02, ny: 0.02 },
+    linux: { nx: 0.98, ny: 0.24 },
+    rpi: { nx: 0.02, ny: 0.50 },
+    windows: { nx: 0.98, ny: 0.74 },
+    phone: { nx: 0.02, ny: 0.98 }
   };
 
   const LINKS = [
@@ -131,8 +131,20 @@ function initTopology() {
     pathCache[link.id] = document.getElementById(link.id);
   }
 
+  function canDragTopologyNodes(e) {
+    if (window.matchMedia) {
+      if (!window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches) {
+        return false;
+      }
+    } else if (window.innerWidth < 1024) {
+      return false;
+    }
+    if (e && e.pointerType && e.pointerType !== 'mouse') return false;
+    return true;
+  }
+
   function getDefaultNorms() {
-    return canvasW < 560 ? COMPACT_NORM : DESKTOP_NORM;
+    return window.innerWidth <= 680 || canvasW < 600 ? COMPACT_NORM : DESKTOP_NORM;
   }
 
   // Register all HTML node elements & measure them cleanly
@@ -182,8 +194,8 @@ function initTopology() {
     for (const n of Object.values(nodes)) {
       const maxX = Math.max(PAD, canvasW - n.w - PAD);
       const maxY = Math.max(PAD, canvasH - n.h - PAD);
-      n.x = PAD + n.nx * (maxX - PAD);
-      n.y = PAD + n.ny * (maxY - PAD);
+      n.x = Math.max(PAD, Math.min(maxX, PAD + n.nx * (maxX - PAD)));
+      n.y = Math.max(PAD, Math.min(maxY, PAD + n.ny * (maxY - PAD)));
       n.el.style.transform = `translate3d(${n.x.toFixed(1)}px, ${n.y.toFixed(1)}px, 0)`;
     }
     updateLinksImmediate();
@@ -199,6 +211,10 @@ function initTopology() {
       n.h = n.el.offsetHeight || 56;
     }
 
+    if (!canDragTopologyNodes()) {
+      hasUserDragged = false;
+    }
+
     if (resetToDefault || !hasUserDragged) {
       const defaults = getDefaultNorms();
       for (const [id, n] of Object.entries(nodes)) {
@@ -210,7 +226,7 @@ function initTopology() {
     applyPositionsFromNorms();
   }
 
-  // Zero-lag Pointer Dragging on HTML .topo-node elements
+  // Zero-lag Pointer Dragging on HTML .topo-node elements (laptop/desktop mouse only)
   for (const [id, n] of Object.entries(nodes)) {
     const el = n.el;
     let dragging = false;
@@ -223,6 +239,7 @@ function initTopology() {
     let maxY = 0;
 
     el.addEventListener('pointerdown', (e) => {
+      if (!canDragTopologyNodes(e)) return;
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
       e.preventDefault();
       e.stopPropagation();
@@ -303,8 +320,20 @@ function initTopology() {
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(() => measureAndSync());
     ro.observe(canvasBox);
+    for (const n of Object.values(nodes)) {
+      ro.observe(n.el);
+    }
   } else {
     window.addEventListener('resize', () => measureAndSync());
+  }
+
+  if (document.fonts) {
+    if (document.fonts.ready) {
+      document.fonts.ready.then(() => measureAndSync());
+    }
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', () => measureAndSync());
+    }
   }
 
   // Render route buttons

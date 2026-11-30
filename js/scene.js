@@ -220,8 +220,22 @@ export function createHeroScene({ canvas, heroEl, loaderEl }) {
   if (loaderEl) loaderEl.classList.add('done');
 
   const drawBuf = new THREE.Vector2();
+  const navEl = heroEl.querySelector('.nav');
+  const heroBottomEl = heroEl.querySelector('.hero-bottom');
   let viewW = 1;
   let viewH = 1;
+
+  function canInteractiveRotate(e) {
+    if (window.matchMedia) {
+      if (!window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 769px)').matches) {
+        return false;
+      }
+    } else if (window.innerWidth <= 768) {
+      return false;
+    }
+    if (e && e.pointerType && e.pointerType !== 'mouse') return false;
+    return true;
+  }
 
   /**
    * Computes safe visual stage center and scale between the top nav and bottom UI bar
@@ -229,9 +243,16 @@ export function createHeroScene({ canvas, heroEl, loaderEl }) {
    */
   function getStageMetrics(W, H) {
     const narrow = W <= 768;
-    const topSafe = narrow ? 96 : 84;
-    const bottomSafe = narrow ? 175 : 138;
-    const availH = Math.max(200, H - topSafe - bottomSafe);
+    const heroRect = heroEl.getBoundingClientRect();
+    const navRect = navEl ? navEl.getBoundingClientRect() : null;
+    const bottomRect = heroBottomEl ? heroBottomEl.getBoundingClientRect() : null;
+
+    const measuredTop = navRect ? navRect.bottom - heroRect.top + 14 : 0;
+    const measuredBottom = bottomRect ? heroRect.bottom - bottomRect.top + 14 : 0;
+
+    const topSafe = Math.max(narrow ? 76 : 72, measuredTop);
+    const bottomSafe = Math.max(narrow ? 116 : 104, measuredBottom);
+    const availH = Math.max(120, H - topSafe - bottomSafe);
     const centerY = topSafe + availH * 0.48;
     const sy = centerY / Math.max(1, H);
     const sx = narrow ? 0.5 : 0.51;
@@ -365,6 +386,7 @@ export function createHeroScene({ canvas, heroEl, loaderEl }) {
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (!canInteractiveRotate(e)) return;
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
     isDragging = true;
     activePointerId = e.pointerId;
@@ -431,9 +453,7 @@ export function createHeroScene({ canvas, heroEl, loaderEl }) {
 
   if (document.fonts && document.fonts.addEventListener) {
     document.fonts.addEventListener('loadingdone', () => {
-      if (drawBuf.x > 0 && drawBuf.y > 0) {
-        drawHeadline(viewW, viewH, drawBuf.x, drawBuf.y);
-      }
+      layout();
     });
   }
 

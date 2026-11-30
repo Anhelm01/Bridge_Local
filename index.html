@@ -22,7 +22,7 @@
        1. HERO SECTION (3D Drawbridge with X-Ray Dual-RGB Fresnel & Refraction)
        ======================================================================== -->
   <section class="hero" id="hero">
-    <canvas id="scene" aria-label="Interactive 3D Drawbridge sculpture. Drag to rotate."></canvas>
+    <canvas id="scene" aria-label="3D Drawbridge sculpture"></canvas>
 
     <div class="ui">
       <h1 class="sr-only">BRIDGE — Install, Connect, Control</h1>
@@ -73,7 +73,8 @@
         <span class="section-tag">Архитектура связи • Dual-Role Peer &amp; Hardware Bastion</span>
         <h2 class="section-title">Единая сеть между Linux, Windows, Raspberry Pi и ИИ-Агентами</h2>
         <p class="section-subtitle">
-          Выберите сценарий маршрутизации слева и <b>перетаскивайте блоки устройств мышкой или пальцем</b> прямо на схеме — линии связи динамически перестраиваются в реальном времени.
+          <span class="hint-desktop">Выберите сценарий маршрутизации слева и <b>перетаскивайте блоки устройств мышкой</b> прямо на схеме — линии связи динамически перестраиваются в реальном времени.</span>
+          <span class="hint-mobile">Выберите сценарий маршрутизации, чтобы увидеть активные устройства и каналы связи в реальном времени.</span>
         </p>
       </div>
 
@@ -82,7 +83,8 @@
 
         <div class="topology-stage" id="topology-stage">
           <div class="topology-toolbar">
-            <span class="topology-hint">⇄ Зажмите любой блок и перетащите по полю</span>
+            <span class="topology-hint hint-desktop">⇄ Зажмите любой блок и перетащите по полю</span>
+            <span class="topology-hint hint-mobile">Схема активных узлов и каналов связи</span>
             <button type="button" class="topo-reset-btn" id="topo-reset-btn">Сбросить позиции</button>
           </div>
 
